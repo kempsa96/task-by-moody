@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="tbm-build" content="202611090103">
+<meta name="tbm-build" content="202612042321">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tasky">
@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192-v2.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
-<script src="supabase.js?v=202611090103"></script>
-<script src="tbm-cloud.js?v=202611090103"></script>
+<script src="supabase.js?v=202612042321"></script>
+<script src="tbm-cloud.js?v=202612042321"></script>
 </head>
 <body>
 <title>Tasky by Moody</title>
@@ -910,6 +910,7 @@ button.fchip.finv{color:var(--fg)}button.fchip.finv.sent{color:#1E9E5A}.qst{font
 .qd-tot tr.g td.v{background:var(--qc);color:#fff;font-weight:700;font-size:11.6px;border:1px solid var(--qc)}
 .qd-tot tr:first-child td.l,.qd-tot tr:first-child td.v{border-top:1px solid #000}
 .qdoc>.qd-h{margin-top:22px}
+.qd-reg{margin:6px 0 10px;color:#434343;font-size:8.5px;line-height:11px}
 .qd-txt{margin:0;color:#434343;line-height:11.2px;font-size:9.27px}.qd-txt.n{color:#000}
 .qd-signs{break-inside:avoid;page-break-inside:avoid;margin-top:34px}
 .qd-sign{display:grid;grid-template-columns:195px 222px;gap:59px;margin-left:81px}
@@ -4181,7 +4182,7 @@ Clienti e foto:
 Preventivi (Francesco è videomaker, regime forfettario: niente IVA, rivalsa INPS 4% e bollo 2 € di solito attivi):
 - Il preventivo ha già logo, firma, dati di Moody, condizioni e note standard: tu compili cliente, titolo, descrizione del progetto e voci.
 - Titolo, descrizione e voci scrivili in italiano (anche se le etichette sono in inglese), con il tono professionale di Francesco: la descrizione è un paragrafo unico che spiega cosa comprende il servizio, durata/formati, cosa è incluso ed escluso, giri di revisione e tempi di consegna se noti.
-- Ogni voce: titolo breve in grassetto e, se i dettagli sono nella descrizione, descrizione "(vedi descrizione del progetto)".
+- Ogni voce: titolo breve in grassetto e, se i dettagli sono nella descrizione, descrizione propria della voce (lascia vuota se non serve; NON scrivere "(vedi descrizione del progetto)").
 - NON inventare prezzi, quantità o date: se mancano chiedili (una domanda sola, chiara). Se Francesco incolla una mail del cliente, ricava da lì le informazioni.
 - Se c'è un PREVENTIVO APERTO, le modifiche vanno su quello (modifica_preventivo). Per un preventivo nuovo usa crea_preventivo.
 - Dopo ogni modifica rispondi in una riga con cosa hai cambiato e il nuovo totale.`;
@@ -4229,8 +4230,8 @@ const AI_TOOLS=[
  {name:'elimina_lavoro',description:'Elimina un lavoro dalle Attività (e i suoi eventi).',input_schema:{type:'object',properties:{id:{type:'string'}},required:['id']}},
  {name:'modifica_cliente',description:'Crea o aggiorna un cliente con i dati di fatturazione (anche letti da una foto/screenshot). Se il cliente esiste (id o nome) lo aggiorna, altrimenti lo crea.',input_schema:{type:'object',properties:{id:{type:'string'},...{nome:{type:'string',description:'nome breve del cliente (come lo chiami tu)'},ragione_sociale:{type:'string'},partita_iva:{type:'string'},codice_fiscale:{type:'string'},indirizzo:{type:'string',description:'via e numero civico'},cap:{type:'string'},citta:{type:'string'},provincia:{type:'string',description:'sigla, es. MI'},sdi:{type:'string',description:'codice destinatario SDI'},pec:{type:'string'},email:{type:'string'}}}}},
  {name:'verifica_partita_iva',description:'Cerca una partita IVA europea nel registro ufficiale VIES: dice se è valida e restituisce ragione sociale e indirizzo (solo questo, nient altro su internet).',input_schema:{type:'object',properties:{partita_iva:{type:'string'}},required:['partita_iva']}},
- {name:'crea_preventivo',description:'Crea un nuovo preventivo (con i dati di Francesco, logo e firma già impostati) e lo apre.',input_schema:{type:'object',properties:{cliente:{type:'string',description:'nome o id del cliente'},titolo:{type:'string',description:'titolo del progetto'},descrizione:{type:'string',description:'descrizione del progetto (paragrafo)'},lingua:{type:'string',enum:['it','en'],description:'lingua delle etichette e dei testi standard'},data:S_DATE,valido_fino:S_DATE,voci:{type:'array',description:'voci del preventivo',items:{type:'object',properties:{titolo:{type:'string'},descrizione:{type:'string',description:'riga sotto il titolo, es. (vedi descrizione del progetto)'},prezzo:{type:'number',description:'euro, 0 = incluso'},quantita:{type:'number'}},required:['titolo']}},sconto:{type:'number'},rivalsa:{type:'boolean',description:'rivalsa INPS 4%'},bollo:{type:'boolean',description:'marca da bollo 2€'},condizioni:{type:'string'},note:{type:'string'},stato:{type:'string',enum:['bozza','inviato','accettato','rifiutato']}}}},
- {name:'modifica_preventivo',description:'Modifica un preventivo esistente. voci sostituisce tutte le voci; aggiungi_voci le aggiunge in fondo.',input_schema:{type:'object',properties:{id:{type:'string'},numero:{type:'integer'},aggiungi_voci:{type:'array',description:'voci del preventivo',items:{type:'object',properties:{titolo:{type:'string'},descrizione:{type:'string',description:'riga sotto il titolo, es. (vedi descrizione del progetto)'},prezzo:{type:'number',description:'euro, 0 = incluso'},quantita:{type:'number'}},required:['titolo']}},cliente:{type:'string',description:'nome o id del cliente'},titolo:{type:'string',description:'titolo del progetto'},descrizione:{type:'string',description:'descrizione del progetto (paragrafo)'},lingua:{type:'string',enum:['it','en'],description:'lingua delle etichette e dei testi standard'},data:S_DATE,valido_fino:S_DATE,voci:{type:'array',description:'voci del preventivo',items:{type:'object',properties:{titolo:{type:'string'},descrizione:{type:'string',description:'riga sotto il titolo, es. (vedi descrizione del progetto)'},prezzo:{type:'number',description:'euro, 0 = incluso'},quantita:{type:'number'}},required:['titolo']}},sconto:{type:'number'},rivalsa:{type:'boolean',description:'rivalsa INPS 4%'},bollo:{type:'boolean',description:'marca da bollo 2€'},condizioni:{type:'string'},note:{type:'string'},stato:{type:'string',enum:['bozza','inviato','accettato','rifiutato']}},required:['id']}}
+ {name:'crea_preventivo',description:'Crea un nuovo preventivo (con i dati di Francesco, logo e firma già impostati) e lo apre.',input_schema:{type:'object',properties:{cliente:{type:'string',description:'nome o id del cliente'},titolo:{type:'string',description:'titolo del progetto'},descrizione:{type:'string',description:'descrizione del progetto (paragrafo)'},lingua:{type:'string',enum:['it','en'],description:'lingua delle etichette e dei testi standard'},data:S_DATE,valido_fino:S_DATE,voci:{type:'array',description:'voci del preventivo',items:{type:'object',properties:{titolo:{type:'string'},descrizione:{type:'string',description:'riga sotto il titolo; vuota se non serve'},prezzo:{type:'number',description:'euro, 0 = incluso'},quantita:{type:'number'}},required:['titolo']}},sconto:{type:'number'},rivalsa:{type:'boolean',description:'rivalsa INPS 4%'},bollo:{type:'boolean',description:'marca da bollo 2€'},condizioni:{type:'string'},note:{type:'string'},stato:{type:'string',enum:['bozza','inviato','accettato','rifiutato']}}}},
+ {name:'modifica_preventivo',description:'Modifica un preventivo esistente. voci sostituisce tutte le voci; aggiungi_voci le aggiunge in fondo.',input_schema:{type:'object',properties:{id:{type:'string'},numero:{type:'integer'},aggiungi_voci:{type:'array',description:'voci del preventivo',items:{type:'object',properties:{titolo:{type:'string'},descrizione:{type:'string',description:'riga sotto il titolo; vuota se non serve'},prezzo:{type:'number',description:'euro, 0 = incluso'},quantita:{type:'number'}},required:['titolo']}},cliente:{type:'string',description:'nome o id del cliente'},titolo:{type:'string',description:'titolo del progetto'},descrizione:{type:'string',description:'descrizione del progetto (paragrafo)'},lingua:{type:'string',enum:['it','en'],description:'lingua delle etichette e dei testi standard'},data:S_DATE,valido_fino:S_DATE,voci:{type:'array',description:'voci del preventivo',items:{type:'object',properties:{titolo:{type:'string'},descrizione:{type:'string',description:'riga sotto il titolo; vuota se non serve'},prezzo:{type:'number',description:'euro, 0 = incluso'},quantita:{type:'number'}},required:['titolo']}},sconto:{type:'number'},rivalsa:{type:'boolean',description:'rivalsa INPS 4%'},bollo:{type:'boolean',description:'marca da bollo 2€'},condizioni:{type:'string'},note:{type:'string'},stato:{type:'string',enum:['bozza','inviato','accettato','rifiutato']}},required:['id']}}
 ];
 const aiNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
 const aiDate=v=>{if(v==null||v==='')return undefined;if(/^(nessuna|null|none)$/i.test(v))return null;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))throw new Error('data non valida: '+v+' (serve YYYY-MM-DD)');return v};
@@ -4486,22 +4487,24 @@ const qCode=q=>(biz().qFmt||'P-{n}_{yyyy}').replace('{n}',q.num).replace('{yyyy}
 const qStat=q=>{const st=q.status||'bozza';return st!=='accettato'&&st!=='rifiutato'&&Object.values(S.jobs).some(j=>j.quoteId===q.id)?'accettato':st};
 function qTotals(q){
   const sub=(q.items||[]).reduce((a,it)=>a+num(it.price)*(num(it.qty)||0),0),disc=Math.min(sub,num(q.discount)),imp=sub-disc;
-  const r2=x=>Math.round((x+Number.EPSILON)*100)/100,bol=q.bollo?2:0,riv=q.rivalsa?r2((imp+bol)*0.04):0; // come Fiscozen: la rivalsa 4% si calcola anche sul bollo (600+2=602 → 24,08)
+  const r2=x=>Math.round((x+Number.EPSILON)*100)/100,bol=q.bollo?2:0,riv=q.rivalsa?r2(imp*0.04):0; // la rivalsa 4% si calcola solo sul subtotale (meno sconto); il bollo si aggiunge dopo
   return {sub:r2(sub),disc:r2(disc),imp:r2(imp),riv,bol,tot:r2(imp+bol+riv)};
 }
 function nextQuoteNum(){const b=biz(),used=Object.values(S.quotes).map(q=>+q.num||0);return Math.max(+b.qNext||1,used.length?Math.max(...used)+1:1)}
 const QL={
-  en:{title:'Service Quote',no:'Quotation No: #',date:'Date',valid:'Valid Until',cust:'Customer:',custB:'Customer',prov:'Service Provider',proj:'Quote/Project Description',desc:'Description',price:'Item Price',qty:'Quantity',line:'Line Total',sub:'Subtotal',disc:'Discount',riv:'INPS 4%',bol:'Tax stamp',tot:'Total',terms:'General Terms',notes:'Special Notes and Instructions',sig:'Signature',confirm:'Please confirm your acceptance of this quote by signing this document',ask:'If you have any questions concerning this quote, contact',incl:'Included',vat:'VAT ID',cf:'CF',sdi:'SDI',pec:'PEC'},
-  it:{title:'Preventivo',no:'Preventivo n.',date:'Data',valid:'Valido fino al',cust:'Cliente:',custB:'Cliente',prov:'Fornitore',proj:'Descrizione del progetto',desc:'Descrizione',price:'Prezzo',qty:'Quantità',line:'Totale',sub:'Subtotale',disc:'Sconto',riv:'Rivalsa INPS 4%',bol:'Marca da bollo',tot:'Totale',terms:'Condizioni generali',notes:'Note e istruzioni',sig:'Firma',confirm:'Per accettazione, firma il presente documento',ask:'Per qualsiasi domanda su questo preventivo contatta',incl:'Incluso',vat:'P.IVA',cf:'C.F.',sdi:'SDI',pec:'PEC'}};
+  en:{title:'Service Quote',no:'Quotation No: #',date:'Date',valid:'Valid Until',cust:'Customer:',custB:'Customer',prov:'Service Provider',proj:'Quote/Project Description',desc:'Description',price:'Item Price',qty:'Quantity',line:'Line Total',sub:'Subtotal',reg:'Transaction carried out pursuant to Art. 1, paragraphs 54-89, Law 190/2014 (flat-rate regime). Transaction not subject to VAT.',disc:'Discount',riv:'INPS 4%',bol:'Tax stamp',tot:'Total',terms:'General Terms',notes:'Special Notes and Instructions',sig:'Signature',confirm:'Please confirm your acceptance of this quote by signing this document',ask:'If you have any questions concerning this quote, contact',incl:'Included',vat:'VAT ID',cf:'CF',sdi:'SDI',pec:'PEC'},
+  it:{title:'Preventivo',no:'Preventivo n.',date:'Data',valid:'Valido fino al',cust:'Cliente:',custB:'Cliente',prov:'Fornitore',proj:'Descrizione del progetto',desc:'Descrizione',price:'Prezzo',qty:'Quantità',line:'Totale',sub:'Subtotale',reg:'Operazione effettuata ai sensi dell’art. 1, commi 54-89, L. 190/2014 (regime forfettario). Operazione non soggetta a IVA.',disc:'Sconto',riv:'Rivalsa INPS 4%',bol:'Marca da bollo',tot:'Totale',terms:'Condizioni generali',notes:'Note e istruzioni',sig:'Firma',confirm:'Per accettazione, firma il presente documento',ask:'Per qualsiasi domanda su questo preventivo contatta',incl:'Incluso',vat:'P.IVA',cf:'C.F.',sdi:'SDI',pec:'PEC'}};
 const fmtD=(k,lang)=>{if(!k)return '';const d=parse(k);return lang==='en'?d.toLocaleDateString('en-GB'):d.toLocaleDateString('it-IT')};
 const nl2br=s=>esc(s||'').replace(/\n/g,'<br>');
+const qList=s=>esc(String(s||'').replace(/\\n/g,'\n').replace(/\s*•\s*/g,'\n• ').replace(/^\n+/,'').replace(/\n{2,}/g,'\n')).replace(/\n/g,'<br>');
+const qItemDesc=d=>/^\(?\s*vedi descrizione del progetto\s*\)?\.?$/i.test(String(d||'').trim())?'':String(d||'');
 function quoteDoc(q){
   const b=biz(),L=QL[q.lang]||QL.en,c=S.clients[q.clientId],cb=(c&&c.bill)||{},t=qTotals(q),col=b.qColor||'#004269';
   const cust=[cb.ragione||c?.name||'',cb.addr||'',[cb.cap,cb.city,cb.prov?`(${cb.prov})`:''].filter(Boolean).join(' '),cb.piva?`${L.vat}: ${cb.piva}`:'',cb.cf&&cb.cf!==cb.piva?`${L.cf}: ${cb.cf}`:'',cb.sdi?`${L.sdi}: ${cb.sdi}`:'',!cb.sdi&&cb.pec?`${L.pec}: ${cb.pec}`:''].filter(Boolean);
   const logo=b.logo?`<img class="qd-logo" src="${b.logo}" alt="">`:`<div class="qd-word">${esc(b.brand||b.name)}</div>`;
   const items=(q.items||[]).filter(it=>it.title||it.desc||num(it.price));
   const rows=items.map(it=>{const p=num(it.price),qt=num(it.qty)||0,lt=p*qt;
-    return `<tr><td class="d"><b>${esc(it.title)}</b>${it.desc?`<div class="qd-sub">${nl2br(it.desc)}</div>`:''}</td><td class="p">${p?eur2(p):''}</td><td class="q">${p||qt?esc(String(qt||'')):''}</td><td class="t">${p?eur2(lt):`<span class="qd-incl">${L.incl}</span>`}</td></tr>`}).join('');
+    return `<tr><td class="d"><b>${esc(it.title)}</b>${qItemDesc(it.desc)?`<div class="qd-sub">${nl2br(qItemDesc(it.desc))}</div>`:''}</td><td class="p">${p?eur2(p):''}</td><td class="q">${p||qt?esc(String(qt||'')):''}</td><td class="t">${p?eur2(lt):`<span class="qd-incl">${L.incl}</span>`}</td></tr>`}).join('');
   const first=(b.owner||'').split(' ')[0];
   return `<div class="qdoc" style="--qc:${col}">
     <div class="qd-band"></div>
@@ -4514,12 +4517,13 @@ function quoteDoc(q){
     <table class="qd-items"><thead><tr><th class="d">${L.desc}</th><th>${L.price}</th><th>${L.qty}</th><th>${L.line}</th></tr></thead>
       <tbody>${rows||`<tr><td class="d">&nbsp;</td><td class="p"></td><td class="q"></td><td class="t"></td></tr>`}</tbody>
       <tbody class="qd-tot"><tr><td class="e" colspan="2"></td><td class="l">${L.sub}</td><td class="v">${eur2(t.sub)}</td></tr>
-        <tr><td class="e" colspan="2"></td><td class="l s">${L.disc}</td><td class="v s">${t.disc?'−'+eur2(t.disc):''}</td></tr>
+        ${t.disc>0?`<tr><td class="e" colspan="2"></td><td class="l s">${L.disc}</td><td class="v s">−${eur2(t.disc)}</td></tr>`:''}
         ${q.rivalsa?`<tr><td class="e" colspan="2"></td><td class="l s">${L.riv}</td><td class="v s">${eur2(t.riv)}</td></tr>`:''}
         ${q.bollo?`<tr><td class="e" colspan="2"></td><td class="l s">${L.bol}</td><td class="v s">${eur2(t.bol)}</td></tr>`:''}
         <tr class="g"><td class="e" colspan="2"></td><td class="l">${L.tot}</td><td class="v">${eur2(t.tot)}</td></tr></tbody></table>
-    ${q.terms?`<div class="qd-h">${L.terms}</div><p class="qd-txt">${nl2br(q.terms)}</p>`:''}
-    ${q.notes?`<div class="qd-h">${L.notes}</div><p class="qd-txt n">${nl2br(q.notes)}</p>`:''}
+    <p class="qd-reg">${L.reg}</p>
+    ${q.terms?`<div class="qd-h">${L.terms}</div><p class="qd-txt">${qList(q.terms)}</p>`:''}
+    ${q.notes?`<div class="qd-h">${L.notes}</div><p class="qd-txt n">${qList(q.notes)}</p>`:''}
     <div class="qd-signs">
       <div class="qd-sign"><div></div><div class="qd-signame">${esc(b.owner)}${b.role?` (${esc(b.role)})`:''}</div></div>
       <div class="qd-sign"><div class="qd-line"><small>${L.date}</small><span>${fmtD(q.date,q.lang)}</span></div><div class="qd-line sig"><small>${L.sig}</small>${b.sign?`<img src="${b.sign}" alt="">`:''}</div></div>
