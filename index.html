@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="tbm-build" content="202612042321">
+<meta name="tbm-build" content="202612042357">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tasky">
@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192-v2.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
-<script src="supabase.js?v=202612042321"></script>
-<script src="tbm-cloud.js?v=202612042321"></script>
+<script src="supabase.js?v=202612042357"></script>
+<script src="tbm-cloud.js?v=202612042357"></script>
 </head>
 <body>
 <title>Tasky by Moody</title>
@@ -899,7 +899,7 @@ button.fchip.finv{color:var(--fg)}button.fchip.finv.sent{color:#1E9E5A}.qst{font
 .qd-items td{border:1px solid #000;padding:4px 4px;vertical-align:middle}
 .qd-items td.d{width:52%;line-height:17px}.qd-items td.d b{font-weight:700}
 .qd-items td.p{text-align:center;width:12%}.qd-items td.q{text-align:center;width:12%}.qd-items td.t{text-align:right;font-size:10.43px;width:17%}
-.qd-sub{font-size:9.27px;margin-top:8px}
+.qd-sub{font-size:9.27px;margin-top:8px;color:#434343;font-weight:400}
 .qd-incl{color:#777;font-style:italic;font-size:9.27px}
 .qd-tot td{border:0;padding:1px 4px;line-height:15px}
 .qd-tot td.e{border:0}
@@ -5001,7 +5001,7 @@ function renderQuoteEditor(el,q){
   const QS=[['bozza','Bozza'],['inviato','Inviato'],['accettato','Accettato'],['rifiutato','Rifiutato']];
   const itemRow=(it,i)=>`<div class="qi" data-i="${i}">
       <div class="qi-h"><input class="qi-t" list="qiList" value="${esc(it.title)}" placeholder="Voce (es. Operatore video senior)"><div class="qi-ctl"><button type="button" data-qm="-1" aria-label="Sposta su">↑</button><button type="button" data-qm="1" aria-label="Sposta giù">↓</button><button type="button" data-qx aria-label="Elimina voce">×</button></div></div>
-      <textarea class="qi-d" rows="2" placeholder="Dettaglio (facoltativo)">${esc(it.desc||'')}</textarea>
+      <textarea class="qi-d" rows="2" placeholder="Descrizione (facoltativa)">${esc(it.desc||'')}</textarea>
       <div class="qi-n"><label>Prezzo € <input class="qi-p" inputmode="decimal" value="${esc(String(it.price??'').replace('.',','))}" placeholder="0 = incluso"></label><label>Quantità <input class="qi-q" inputmode="decimal" value="${esc(String(it.qty??1))}"></label><span class="qi-lt">${num(it.price)?eur(num(it.price)*num(it.qty)):'Incluso'}</span></div>
     </div>`;
   el.innerHTML=`<div class="qe">
