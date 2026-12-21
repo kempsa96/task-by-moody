@@ -1066,6 +1066,32 @@ dialog{overflow:auto}
 .cl-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .cl-kpi div{background:var(--surface-2);border-radius:10px;padding:8px 10px}.cl-kpi b{display:block;font-size:16px}.cl-kpi small{color:var(--muted);font-size:11px}
 
+/* ---------- giro 3: ritocchi estetici ---------- */
+#today{padding:5px 8px;display:inline-flex;align-items:center}
+.tdy{display:inline-flex;flex-direction:column;width:24px;height:24px;border-radius:6px;overflow:hidden;border:1.5px solid currentColor;line-height:1}
+.tdy i{display:block;height:6px;background:var(--playhead)}
+.tdy b{flex:1;display:grid;place-items:center;font-size:11px;font-weight:800;font-style:normal}
+.qrow{background:var(--surface-2);box-shadow:inset 4px 0 0 var(--rc,var(--line))}
+.qrow:hover{background:color-mix(in srgb,var(--rc,var(--fg)) 10%,var(--surface-2))}
+.fcard h2{letter-spacing:-.01em}
+.btn{transition:background .12s,box-shadow .12s,transform .08s}.btn:active{transform:scale(.97)}
+.og-row{transition:background .12s}.og-row:hover{background:color-mix(in srgb,var(--accent) 7%,var(--surface-2))}
+.og-h h1{letter-spacing:-.02em}
+@media (max-width:820px){
+  .ft td.emp,.ft td.mhide{display:none}
+  .ft tr{grid-template-columns:1fr auto;padding:12px 14px;box-shadow:inset 4px 0 0 var(--rc,transparent)}
+  .ft td[data-l="Giorno"]{grid-column:1/-1;flex-direction:row;gap:6px;font-weight:700;order:0;color:var(--muted);font-size:12px}
+  .ft td[data-l="Giorno"]::before{content:'Giorno'}
+  .ft td[data-l="Cliente"]{order:1;font-weight:700;font-size:14px}.ft td[data-l="Fatturato"]{order:2}
+  .ft td[data-l="Lavoro"]{order:3}.ft td[data-l="Netto"]{order:4}
+  .ft td[data-l="Stato"]{order:5}.ft td[data-l="Fattura"]{order:6;align-items:flex-end}
+  .ft td[data-l="Preventivo"]{order:7}.ft td[data-l="Contanti"]{order:8}.ft td[data-l="Note"]{order:9;grid-column:1/-1}
+  .ft td[data-l="Cliente"]::before,.ft td[data-l="Lavoro"]::before{content:none}
+  .ft .fst{padding:6px 10px;font-size:13px}
+  .ft td[data-l="Fatturato"],.ft td[data-l="Netto"],.ft td[data-l="Totale"]{text-align:right;align-items:flex-end}
+  .confirm-bar{font-size:13px}
+}
+
 </style>
 
 <div class="app">
@@ -1076,7 +1102,7 @@ dialog{overflow:auto}
     <div class="status" id="status"><i></i><span>Caricamento…</span></div>
     </div>
     <div class="t-c">
-      <button class="btn" id="today">Oggi</button>
+      <button class="btn" id="today" title="Vai a oggi" aria-label="Vai a oggi"><span class="tdy"><i></i><b></b></span></button>
       <div class="nav">
         <button class="btn icon ghost" id="prev" aria-label="Settimana precedente">‹</button>
         <div class="range" id="range"></div>
@@ -1886,7 +1912,7 @@ function renderImp(){
     +(L?`<li><button class="imp" data-act="editBlock" data-id="lunch" data-occ="${today}" style="--c:${L.color}"><span class="dot"></span><span class="imp-t">${ICON_LUNCH} ↻ Pausa pranzo<small>nei giorni lavorativi</small></span><span class="imp-h">${hm(L.start)}</span></button></li>`:'');
 }
 function renderUndo(){const u=$('#undoBtn'),r=$('#redoBtn');if(u)u.disabled=!undoStack.length&&!batchOpen;if(r)r.disabled=!redoStack.length}
-function renderRange(){
+function renderRange(){{const t=$('#today .tdy b');if(t)t.textContent=new Date().getDate()}
   const v=shownDays();document.querySelectorAll('#vsw [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===calMode));
   const a=parse(v[0]),z=parse(v[v.length-1]);
   $('#range').textContent=v.length===1?shortDate(v[0]):isPhone()?(a.getMonth()===z.getMonth()?`${a.getDate()}–${z.getDate()} ${MO[z.getMonth()]}`:`${a.getDate()} ${MO[a.getMonth()]} – ${z.getDate()} ${MO[z.getMonth()]}`):`${shortDate(v[0])} – ${shortDate(v[v.length-1])}`;
@@ -2451,7 +2477,8 @@ $('#next').onclick=()=>shiftDays(1);
 $('#vsw').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setCalView(b.dataset.v)});
 $('#showDone').onchange=e=>{showDone=e.target.checked;renderProjects()};
 $('#tabCal').onclick=()=>setTab('cal');$('#tabProj').onclick=()=>setTab('proj');
-function setTab(t){if(typeof closeFin==='function')closeFin();$('#main').dataset.tab=t;$('#tabCal').setAttribute('aria-selected',t==='cal');$('#tabProj').setAttribute('aria-selected',t==='proj')}
+let calSeen=false;
+function setTab(t){if(typeof closeFin==='function')closeFin();$('#main').dataset.tab=t;if(t==='cal'&&!calSeen){calSeen=true;requestAnimationFrame(()=>$('#today').click())}$('#tabCal').setAttribute('aria-selected',t==='cal');$('#tabProj').setAttribute('aria-selected',t==='proj')}
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(render,150)});
 setInterval(()=>{if(!welcomeOpen)track();render();checkDayEnd()},60000);
 
@@ -4810,14 +4837,14 @@ function finMonths(y){
       <td data-l="Giorno" class="fday">${esc(j.day||'')}</td>
       <td data-l="Cliente"><span class="fcl"><span class="dot" title="Colore degli eventi" style="--c:${(j.cal&&j.cal.color)||(c||p?jobDefColor(j):'var(--muted)')}"></span> ${esc(c?.name||'—')}</span>${miss.length?` <span class="fwarn" title="Mancano: ${esc(miss.join(', '))}">dati fattura</span>`:''}</td>
       <td data-l="Lavoro">${esc(j.title||p?.name||'')}${j.invCode?`<small>Cod. ${esc(j.invCode)}</small>`:''}</td>
-      <td data-l="Preventivo">${qcell}</td>
+      <td data-l="Preventivo"${q||j.quoteUrl?'':' class="emp"'}>${qcell}</td>
       <td data-l="Fatturato" class="r">${k.amount?eur(k.amount):'<span class="fmut">—</span>'}</td>
-      <td data-l="Contanti" class="r">${k.cash?eur(k.cash):'<span class="fmut">—</span>'}</td>
-      <td data-l="Tasse" class="r fmut">${k.tax?eur(k.tax):'—'}</td>
+      <td data-l="Contanti" class="r${k.cash?'':' emp'}">${k.cash?eur(k.cash):'<span class="fmut">—</span>'}</td>
+      <td data-l="Tasse" class="r fmut mhide">${k.tax?eur(k.tax):'—'}</td>
       <td data-l="Netto" class="r"><b>${eur(k.net)}</b></td>
       <td data-l="Stato"><select class="fst" data-fs="${j.id}" aria-label="Stato">${JST.map(([v,l])=>`<option value="${v}" ${v===(j.status||'prev')?'selected':''}>${l}</option>`).join('')}</select></td>
       <td data-l="Fattura">${j.invoiceNo?`<button type="button" class="fchip finv${j.invoiceSent?' sent':''}" data-fi="${j.id}">N° ${esc(j.invoiceNo)}${j.invoiceSent?' · inviata':''}</button>`:k.amount&&j.status!=='prev'?`<button type="button" class="fchip" data-fi="${j.id}">Emetti</button>`:'<span class="fmut">—</span>'}</td>
-      <td data-l="Note" class="fnote">${esc(j.notes||'')}</td></tr>`}).join('');
+      <td data-l="Note" class="fnote${j.notes?'':' emp'}">${esc(j.notes||'')}</td></tr>`}).join('');
   return `<div class="fm-strip">${strip}</div>
     <div class="fcard">
       <div class="fm-h"><h2>${MESI[FIN.month]} ${y}</h2><button type="button" class="btn primary" data-fa="newjob">+ Lavoro</button></div>
