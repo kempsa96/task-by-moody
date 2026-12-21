@@ -71,7 +71,7 @@
   function loadAll() {
     var all = [], from = 0, size = 1000;
     function page() {
-      return sb.from('docs').select('coll,id,data').eq('user_id', uid).range(from, from + size - 1).then(function (r) {
+      return sb.from('docs').select('coll,id,data').eq('user_id', uid).neq('coll', 'trash').range(from, from + size - 1).then(function (r) {
         if (r.error) throw r.error;
         all = all.concat(r.data); if (r.data.length === size) { from += size; return page(); }
       });
@@ -128,6 +128,9 @@
 
   /* ---------- interfaccia "db" che l'app usa ---------- */
   var dbApi = {
+    trash: function (c, id, data) { if (!uid) return Promise.resolve(); return send('trash', c + ':' + id + ':' + Date.now(), { coll: c, id: id, data: JSON.parse(JSON.stringify(data)), at: Date.now() }).catch(function () {}); },
+    listTrash: function () { return sb.from('docs').select('id,data').eq('user_id', uid).eq('coll', 'trash').then(function (r) { if (r.error) throw r.error; return r.data || []; }); },
+    untrash: function (rowId) { return sb.from('docs').delete().eq('user_id', uid).eq('coll', 'trash').eq('id', rowId).then(function () {}); },
     collection: function (c) {
       return {
         onSnapshot: function (cb) { listeners[c].push(cb); if (loaded) cb(snap(c)); return function () {}; },
