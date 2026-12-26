@@ -84,7 +84,7 @@ textarea,.full{display:block;width:100%;border:0;background:none;outline:0;paddi
   <p id="gSub">Accedi per vedere il calendario dei post.</p>
   <form id="gForm" novalidate>
     <div class="group">
-      <div class="field"><input id="gE" type="email" placeholder="Email" autocomplete="username" autocapitalize="off"></div>
+      <div class="field"><input id="gE" placeholder="Nome utente" autocomplete="username" autocapitalize="off" autocorrect="off"></div>
       <div class="field hide" id="gCwrap"><input id="gC" inputmode="numeric" maxlength="6" placeholder="Codice di invito"></div>
       <div class="field"><input id="gP" type="password" placeholder="Password" autocomplete="current-password"></div>
     </div>
@@ -114,6 +114,7 @@ var VAPID='BEWv6QFhEBInRNQCg65TMk0taWTD1HvJfFIC2MNXGCGinaDKkjhPp9e-82CjfvXUsWLsS
 var sb=window.supabase.createClient(URL_,KEY,{auth:{storageKey:'social-auth'}});
 var STATI=[['idea','Idea','#8e8e93'],['da_girare','Da girare','#ff9500'],['montaggio','Montaggio','#af52de'],['pronto','Pronto','#007aff'],['pubblicato','Uscito','#34c759']];
 var FORMATI=['Reel','Carosello','Post','Storia'];
+var DOM='@social.moody';
 var items=[],team=[],me=null,view=new Date(),sel=iso(new Date()),channel=null;
 var $=function(id){return document.getElementById(id)};
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -220,17 +221,19 @@ function settings(){
   sheet('Impostazioni','','Fine',
     '<div class="head">Notifiche</div><div class="group">'+push+'</div>'+
     '<div class="head">Chi ha accesso</div><div class="group">'+team.map(function(t){return '<div class="field"><span>'+h(t.nome)+'</span><small style="color:var(--mut)">'+(t.attivo?'attivo':'invitato')+'</small></div>'}).join('')+'</div>'+
-    (mine.admin?'<div class="head">Invita</div><div class="group"><div class="field"><span>Nome</span><input id="iN" value="Mattia"></div><div class="field"><span>Email</span><input id="iE" type="email" placeholder="la sua email" autocapitalize="off"></div><button class="act" id="bInv">Crea codice di invito</button></div><div id="iOut"></div>':'')+
-    '<div class="group"><div class="empty">'+h(me.email)+'</div><button class="act red" id="bOut">Esci</button></div>');
+    (mine.admin?'<div class="head">Invita</div><div class="group"><div class="field"><span>Nome</span><input id="iN" value="Mattia"></div><div class="field"><span>Utente</span><input id="iE" placeholder="nome utente" autocapitalize="off"></div><button class="act" id="bInv">Crea codice di invito</button></div><div id="iOut"></div>':'')+
+    '<div class="group"><div class="empty">'+h(me.email.replace(DOM,''))+'</div><div class="field"><input id="nP" type="password" placeholder="Nuova password" autocomplete="new-password" style="text-align:left"></div><button class="act" id="bPw">Cambia password</button><button class="act red" id="bOut">Esci</button></div>');
   $('sR').onclick=close;
+  $('bPw').onclick=function(){var v=$('nP').value;if(v.length<8){toast('Almeno 8 caratteri');return}
+    sb.auth.updateUser({password:v}).then(function(r){if(r.error){toast('Non cambiata, riprova');return}$('nP').value='';toast('Password cambiata')})};
   if($('bPush'))$('bPush').onclick=function(){Notification.requestPermission().then(function(p){
     if(p!=='granted'){toast('Permesso negato: attivalo dalle impostazioni del telefono');return}
     subscribePush().then(function(){toast('Notifiche attive');$('bPush').textContent='Notifiche attive'},function(){toast('Non riesco ad attivarle, riprova')})})};
   if($('bInv'))$('bInv').onclick=function(){
-    var em=$('iE').value.trim(),nome=$('iN').value.trim();if(!em){toast('Scrivi la sua email');return}
+    var em=$('iE').value.trim().toLowerCase(),nome=$('iN').value.trim();if(!em){toast('Scrivi un nome utente');return}var u=em;if(em.indexOf('@')<0)em+=DOM;
     sb.rpc('social_invita',{p_email:em,p_nome:nome}).then(function(r){
-      if(r.error){toast('Email non valida');return}
-      var msg='Entra nel Piano Social: '+location.origin+location.pathname+'\nTocca "Ho un codice di invito", email '+em+', codice '+r.data;
+      if(r.error){toast('Nome utente non valido');return}
+      var msg='Entra nel Piano Social: '+location.origin+location.pathname+'\nTocca "Ho un codice di invito", nome utente '+u+', codice '+r.data;
       $('iOut').innerHTML='<div class="group"><div class="empty">Codice per '+h(nome)+': <b style="color:var(--ink);font-size:22px;letter-spacing:.1em">'+h(r.data)+'</b></div><button class="act" id="bShare">Invia il messaggio di invito</button></div>';
       $('bShare').onclick=function(){if(navigator.share)navigator.share({text:msg}).catch(function(){});else navigator.clipboard.writeText(msg).then(function(){toast('Messaggio copiato')})};
       sb.rpc('social_team').then(function(t){if(t.data)team=t.data});
@@ -251,10 +254,10 @@ var join=false;
 function msg(t,err){$('gMsg').textContent=t;$('gMsg').className='msg'+(err?' err':'')}
 $('gSw').onclick=function(){join=!join;$('gCwrap').classList.toggle('hide',!join);$('gGo').textContent=join?'Crea account':'Accedi';this.textContent=join?'Ho già un account':'Ho un codice di invito';$('gSub').textContent=join?'Scegli una password di almeno 8 caratteri.':'Accedi per vedere il calendario dei post.';msg('')};
 $('gForm').onsubmit=function(e){
-  e.preventDefault();var em=$('gE').value.trim(),pw=$('gP').value,go=$('gGo');
-  if(!em||!pw){msg('Scrivi email e password.',1);return}
+  e.preventDefault();var em=$('gE').value.trim().toLowerCase();if(em&&em.indexOf('@')<0)em+=DOM;var pw=$('gP').value,go=$('gGo');
+  if(!em||!pw){msg('Scrivi nome utente e password.',1);return}
   go.disabled=true;msg('Un attimo…');
-  function login(){return sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){go.disabled=false;if(r.error){msg('Email o password sbagliate.',1);return}enter(r.data.session)})}
+  function login(){return sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){go.disabled=false;if(r.error){msg('Nome utente o password sbagliati.',1);return}enter(r.data.session)})}
   if(!join){login();return}
   sb.functions.invoke('social-join',{body:{email:em,codice:$('gC').value.trim(),password:pw}}).then(function(r){
     if(r.error||r.data.error){go.disabled=false;msg(r.data&&r.data.error||'Errore di rete, riprova.',1);return}
