@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Social">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Piano Social</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#000;--mut:#8a8a8e;--sep:rgb(60 60 67/.18);--blue:#007aff;--red:#ff3b30;--fill:rgb(118 118 128/.13);--bar:rgb(242 242 247/.82);color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#fff;--mut:#8e8e93;--sep:rgb(84 84 88/.6);--blue:#0a84ff;--red:#ff453a;--fill:rgb(118 118 128/.26);--bar:rgb(0 0 0/.78)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+button:active{opacity:.5}
+.hide{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+.nav{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:env(safe-area-inset-top) 0 0;background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);margin:0 -16px;padding-left:16px;padding-right:16px}
+.tb{color:var(--blue);min-height:44px;min-width:44px}
+.plus{font-size:32px;font-weight:300;line-height:1;text-align:right}
+h1{font-size:34px;letter-spacing:-.02em;margin:4px 0 12px;font-weight:700;text-transform:capitalize}
+.arrows{display:flex;gap:8px}.arrows .tb{font-size:30px;line-height:1}.arrows #bToday{font-size:17px}
+.group{background:var(--card);border-radius:12px;overflow:hidden;margin:0 0 22px}
+.head{font-size:13px;color:var(--mut);text-transform:uppercase;margin:0 16px 6px}
+.cal{padding:8px 6px 6px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.dow{font-size:12px;font-weight:600;color:var(--mut);padding:2px 0 4px}
+.day{height:52px;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:4px}
+.day b{font-weight:400;font-size:19px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
+.day.today b{color:var(--red);font-weight:600}
+.day.sel b{background:var(--ink);color:var(--card);font-weight:600}
+.day.today.sel b{background:var(--red);color:#fff}
+.day.other{visibility:hidden}
+.dots{display:flex;gap:3px;height:6px}.dot{width:6px;height:6px;border-radius:50%;flex:none}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 16px;min-height:44px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.bar{width:4px;align-self:stretch;border-radius:2px;flex:none}
+.row .t{flex:1;min-width:0}.row .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{color:var(--mut);font-size:13px}
+.chev{color:var(--mut);opacity:.6}
+.empty{padding:14px 16px;color:var(--mut);font-size:15px}
+.sheetbg{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.4)}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top) + 12px);max-width:560px;margin:0 auto;background:var(--bg);border-radius:14px 14px 0 0;display:flex;flex-direction:column;animation:up .32s cubic-bezier(.32,.72,0,1)}
+@keyframes up{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sheet header{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;gap:8px}
+.sheet header h2{font-size:17px;margin:0;font-weight:600}
+.sheet .body{overflow-y:auto;padding:8px 16px calc(40px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;min-height:44px;position:relative}
+.field+.field::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.field input,.field select{border:0;background:none;text-align:right;min-width:0;flex:1;outline:0;-webkit-appearance:none;appearance:none;min-height:44px}
+.field input[type=date],.field input[type=time]{flex:0 0 auto;min-width:130px;background:var(--fill);border-radius:8px;min-height:34px;padding:2px 10px;text-align:center}
+.field select{text-align-last:right;color:var(--mut)}
+textarea,.full{display:block;width:100%;border:0;background:none;outline:0;padding:12px 16px;resize:none;min-height:48px}
+.group>textarea+*{border-top:.5px solid var(--sep)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;margin-bottom:22px}
+.seg button{flex:1;font-size:12.5px;padding:7px 0;border-radius:7px;font-weight:500}
+.seg button.on{background:var(--card);font-weight:600;box-shadow:0 1px 4px rgb(0 0 0/.18)}
+@media(prefers-color-scheme:dark){.seg button.on{background:#636366}}
+.act{display:block;width:100%;min-height:44px;color:var(--blue);text-align:center}
+.act.red{color:var(--red)}
+.primary{width:100%;background:var(--blue);color:#fff;border-radius:12px;min-height:50px;font-weight:600}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));z-index:40;background:var(--ink);color:var(--card);padding:10px 16px;border-radius:22px;font-size:15px;width:max-content;max-width:90vw;display:flex;gap:14px}
+.toast button{font-weight:700;color:inherit;text-decoration:underline}
+.gate{max-width:380px;margin:0 auto;padding:calc(12vh + env(safe-area-inset-top)) 20px 40px;text-align:center}
+.gate img{width:88px;height:88px;border-radius:20px;box-shadow:0 8px 30px rgb(0 0 0/.18)}
+.gate h1{font-size:28px;margin:16px 0 4px}.gate p{color:var(--mut);margin:0 0 22px;font-size:15px}
+.gate .group{text-align:left}
+.gate .field input{text-align:left}
+.msg{font-size:14px;color:var(--mut);min-height:20px;margin:10px 0}.msg.err{color:var(--red)}
+</style>
+</head>
+<body>
+<div id="gate" class="gate hide">
+  <img src="icon-192.png" alt="">
+  <h1>Piano Social</h1>
+  <p id="gSub">Accedi per vedere il calendario dei post.</p>
+  <form id="gForm" novalidate>
+    <div class="group">
+      <div class="field"><input id="gE" type="email" placeholder="Email" autocomplete="username" autocapitalize="off"></div>
+      <div class="field hide" id="gCwrap"><input id="gC" inputmode="numeric" maxlength="6" placeholder="Codice di invito"></div>
+      <div class="field"><input id="gP" type="password" placeholder="Password" autocomplete="current-password"></div>
+    </div>
+    <button class="primary" id="gGo">Accedi</button>
+  </form>
+  <div class="msg" id="gMsg" role="status"></div>
+  <button class="tb" id="gSw">Ho un codice di invito</button>
+</div>
+
+<div id="app" class="wrap hide">
+  <div class="nav"><button class="tb" id="bSet">Impostazioni</button><button class="tb plus" id="bAdd" aria-label="Nuovo contenuto">+</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><h1 id="month"></h1>
+    <div class="arrows"><button class="tb" id="bPrev" aria-label="Mese precedente">‹</button><button class="tb" id="bToday">Oggi</button><button class="tb" id="bNext" aria-label="Mese successivo">›</button></div></div>
+  <div class="group cal"><div class="grid" id="cal"></div></div>
+  <div id="lists"></div>
+</div>
+<div id="sheet"></div>
+<div id="toast"></div>
+
+<script src="../supabase.js"></script>
+<script>
+(function(){
+'use strict';
+var URL_='https://ureljyilauscbhhlwcep.supabase.co';
+var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVyZWxqeWlsYXVzY2JoaGx3Y2VwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MjIyNTksImV4cCI6MjEwODA5ODI1OX0.hVegSO4drVvjjYl3HCFzVgLIFh9HYCHql2zUbqfj5Gs';
+var VAPID='BEWv6QFhEBInRNQCg65TMk0taWTD1HvJfFIC2MNXGCGinaDKkjhPp9e-82CjfvXUsWLsSU663dxuJFcBArdUHAY';
+var sb=window.supabase.createClient(URL_,KEY,{auth:{storageKey:'social-auth'}});
+var STATI=[['idea','Idea','#8e8e93'],['da_girare','Da girare','#ff9500'],['montaggio','Montaggio','#af52de'],['pronto','Pronto','#007aff'],['pubblicato','Uscito','#34c759']];
+var FORMATI=['Reel','Carosello','Post','Storia'];
+var items=[],team=[],me=null,view=new Date(),sel=iso(new Date()),channel=null;
+var $=function(id){return document.getElementById(id)};
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function stato(k){return STATI.filter(function(s){return s[0]===k})[0]||STATI[0]}
+function dLabel(s){return new Date(s+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}
+var toastT;
+function toast(t,label,fn){var el=$('toast');el.innerHTML='<div class="toast" role="status"><span>'+h(t)+'</span>'+(label?'<button>'+h(label)+'</button>':'')+'</div>';if(label)el.querySelector('button').onclick=function(){el.innerHTML='';fn()};clearTimeout(toastT);toastT=setTimeout(function(){el.innerHTML=''},label?6000:2600)}
+
+/* ---------- dati ---------- */
+function load(){
+  return sb.from('social_contenuti').select('*').eq('eliminato',false).order('data').order('ora').then(function(r){
+    if(r.error){toast('Non riesco ad aggiornare: controlla la rete');return}
+    items=r.data;try{localStorage.setItem('social-cache',JSON.stringify(items))}catch(e){}render();
+  });
+}
+function row(c,withDate){
+  var s=stato(c.stato),sub=[s[1],c.formato,c.ora?c.ora.slice(0,5):'',withDate&&c.data?new Date(c.data+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'}):''].filter(Boolean).join(' · ');
+  return '<button class="row" data-id="'+c.id+'"><span class="bar" style="background:'+s[2]+'"></span><span class="t"><div>'+h(c.titolo||'Senza titolo')+'</div><small>'+h(sub)+'</small></span><span class="chev">›</span></button>';
+}
+function render(){
+  var y=view.getFullYear(),m=view.getMonth(),today=iso(new Date());
+  $('month').textContent=view.toLocaleDateString('it-IT',y===new Date().getFullYear()?{month:'long'}:{month:'short',year:'numeric'});
+  var first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),html=['L','M','M','G','V','S','D'].map(function(d){return '<div class="dow">'+d+'</div>'}).join('');
+  for(var i=0;i<first;i++)html+='<div class="day other"></div>';
+  for(var d=1;d<=n;d++){
+    var k=iso(new Date(y,m,d)),dd=items.filter(function(c){return c.data===k});
+    html+='<button class="day'+(k===today?' today':'')+(k===sel?' sel':'')+'" data-day="'+k+'" aria-label="'+d+', '+dd.length+' contenuti"><b>'+d+'</b><span class="dots">'+dd.slice(0,4).map(function(c){return '<i class="dot" style="background:'+stato(c.stato)[2]+'"></i>'}).join('')+'</span></button>';
+  }
+  $('cal').innerHTML=html;
+  var day=items.filter(function(c){return c.data===sel});
+  var next=items.filter(function(c){return c.data&&c.data>=today&&c.data!==sel&&c.stato!=='pubblicato'}).slice(0,6);
+  var late=items.filter(function(c){return c.data&&c.data<today&&c.data!==sel&&c.stato!=='pubblicato'});
+  var nod=items.filter(function(c){return !c.data});
+  function sec(t,l,wd,empty){if(!l.length&&!empty)return '';return '<div class="head">'+h(t)+'</div><div class="group">'+(l.length?l.map(function(c){return row(c,wd)}).join(''):'<div class="empty">'+empty+'</div>')+'</div>'}
+  $('lists').innerHTML=sec(dLabel(sel),day,false,'Niente in programma. Tocca + per aggiungere.')+sec('In ritardo',late,true)+sec('Prossime uscite',next,true)+sec('Senza data',nod,false);
+}
+document.addEventListener('click',function(e){
+  var d=e.target.closest('[data-day]');if(d){sel=d.dataset.day;render();return}
+  var r=e.target.closest('[data-id]');if(r){var c=items.filter(function(x){return x.id===r.dataset.id})[0];if(c)edit(c)}
+});
+
+/* ---------- fogli ---------- */
+function close(){$('sheet').innerHTML='';document.body.style.overflow=''}
+function sheet(title,left,right,body){
+  $('sheet').innerHTML='<div class="sheetbg"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+h(title)+'"><header><button class="tb" id="sL">'+left+'</button><h2>'+h(title)+'</h2><button class="tb" id="sR" style="font-weight:600;text-align:right">'+right+'</button></header><div class="body">'+body+'</div></div></div>';
+  document.body.style.overflow='hidden';
+}
+function grow(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+function edit(c){
+  var isNew=!c.id;
+  var o=Object.assign({titolo:'',stato:'idea',formato:'Reel',data:null,ora:null,copy:'',script:'',reference:'',gira:'',monta:'',in_video:'',pubblica:''},c);
+  var cur=o.stato;
+  var names=team.map(function(t){return t.nome});['Francesco','Mattia'].forEach(function(n){if(names.indexOf(n)<0)names.push(n)});
+  function who(k,l){var opts=[''].concat(names,['Tutti e due']);if(o[k]&&opts.indexOf(o[k])<0)opts.push(o[k]);return '<label class="field"><span>'+l+'</span><select data-f="'+k+'">'+opts.map(function(n){return '<option value="'+h(n)+'"'+(o[k]===n?' selected':'')+'>'+h(n||'Da decidere')+'</option>'}).join('')+'</select></label>'}
+  var links=(o.reference.match(/https?:\/\/\S+/g)||[]);
+  sheet(isNew?'Nuovo':'Contenuto','Annulla',isNew?'Aggiungi':'Fine',
+    '<div class="group"><input class="full" data-f="titolo" placeholder="Titolo" value="'+h(o.titolo)+'"></div>'+
+    '<div class="seg" id="seg">'+STATI.map(function(s){return '<button data-s="'+s[0]+'" class="'+(s[0]===cur?'on':'')+'">'+s[1]+'</button>'}).join('')+'</div>'+
+    '<div class="group"><label class="field"><span>Data di uscita</span><input type="date" data-f="data" value="'+h(o.data||'')+'"></label><label class="field"><span>Orario</span><input type="time" data-f="ora" value="'+h((o.ora||'').slice(0,5))+'"></label>'+
+    '<label class="field"><span>Formato</span><select data-f="formato">'+FORMATI.map(function(f){return '<option'+(o.formato===f?' selected':'')+'>'+f+'</option>'}).join('')+'</select></label></div>'+
+    '<div class="head">Copy</div><div class="group"><textarea data-f="copy" placeholder="Testo del post e hashtag">'+h(o.copy)+'</textarea><button class="act" id="bCopy">Copia il copy</button></div>'+
+    '<div class="head">Chi fa cosa</div><div class="group">'+who('gira','Riprese')+who('monta','Montaggio')+who('pubblica','Pubblica')+'<label class="field"><span>In video</span><input data-f="in_video" placeholder="Chi compare" value="'+h(o.in_video)+'"></label></div>'+
+    '<div class="head">Script</div><div class="group"><textarea data-f="script" placeholder="Scene, battute, scritte a schermo">'+h(o.script)+'</textarea></div>'+
+    '<div class="head">Reference</div><div class="group"><textarea data-f="reference" placeholder="Incolla i link, uno per riga" autocapitalize="off">'+h(o.reference)+'</textarea>'+links.map(function(l){return '<a class="act" style="display:grid;place-items:center;text-decoration:none;overflow:hidden;white-space:nowrap;padding:0 16px" target="_blank" rel="noopener" href="'+h(l)+'">Apri '+h(l.replace(/^https?:\/\/(www\.)?/,'').slice(0,30))+'</a>'}).join('')+'</div>'+
+    (isNew?'':'<div class="group"><button class="act red" id="bDel">Elimina contenuto</button></div>'));
+  var root=$('sheet');
+  root.querySelectorAll('textarea').forEach(function(t){grow(t);t.oninput=function(){grow(t)}});
+  function values(){var v={stato:cur};root.querySelectorAll('[data-f]').forEach(function(el){var k=el.dataset.f,x=el.value;if(k==='data'||k==='ora')x=x||null;v[k]=x});return v}
+  var start=values(),dirty=false,sL=$('sL');
+  $('seg').onclick=function(e){var b=e.target.closest('[data-s]');if(!b)return;cur=b.dataset.s;this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)})};
+  $('bCopy').onclick=function(){var t=root.querySelector('[data-f=copy]');navigator.clipboard.writeText(t.value).then(function(){toast('Copy copiato')},function(){t.select();toast('Seleziona e copia a mano')})};
+  sL.onclick=function(){
+    if(!dirty&&JSON.stringify(values())!==JSON.stringify(start)){dirty=true;sL.textContent='Scarta modifiche';sL.style.color='var(--red)';return}
+    close()};
+  $('sR').onclick=function(){
+    var v=values(),btn=this;
+    if(isNew){if(!v.titolo.trim()){toast('Scrivi almeno il titolo');return}}
+    else{/* salvo solo i campi che ho cambiato, così non sovrascrivo quelli dell'altro */
+      var diff={};Object.keys(v).forEach(function(k){if(v[k]!==start[k])diff[k]=v[k]});v=diff;if(!Object.keys(v).length){close();return}}
+    btn.disabled=true;
+    (isNew?sb.from('social_contenuti').insert(v):sb.from('social_contenuti').update(v).eq('id',o.id)).then(function(r){
+      if(r.error){btn.disabled=false;toast('Non salvato: controlla la rete e riprova');return}
+      if(v.data){sel=v.data;view=new Date(v.data+'T12:00')}close();load()});
+  };
+  if(!isNew)$('bDel').onclick=function(){
+    sb.from('social_contenuti').update({eliminato:true}).eq('id',o.id).then(function(r){
+      if(r.error){toast('Non eliminato: riprova');return}
+      close();load();toast('Contenuto eliminato','Annulla',function(){sb.from('social_contenuti').update({eliminato:false}).eq('id',o.id).then(load)})});
+  };
+}
+
+/* ---------- notifiche e impostazioni ---------- */
+function bytes(s){var p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,function(c){return c.charCodeAt(0)})}
+var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+var canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function saveSub(s){return sb.from('social_push_subs').upsert({endpoint:s.endpoint,user_id:me.id,sub:s.toJSON()}).then(function(r){if(r.error)throw r.error})}
+function subscribePush(){return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription().then(function(s){return s||r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(VAPID)})})}).then(saveSub)}
+function settings(){
+  var mine=team.filter(function(t){return t.email===(me.email||'').toLowerCase()})[0]||{};
+  var push=isIOS&&!standalone?'<div class="empty">Per le notifiche: in Safari tocca Condividi, poi "Aggiungi alla schermata Home", e apri l\'app dall\'icona.</div>':!canPush?'<div class="empty">Questo dispositivo non supporta le notifiche.</div>':
+    '<button class="act" id="bPush">'+(Notification.permission==='granted'?'Notifiche attive · ricollega':'Attiva le notifiche')+'</button>';
+  sheet('Impostazioni','','Fine',
+    '<div class="head">Notifiche</div><div class="group">'+push+'</div>'+
+    '<div class="head">Chi ha accesso</div><div class="group">'+team.map(function(t){return '<div class="field"><span>'+h(t.nome)+'</span><small style="color:var(--mut)">'+(t.attivo?'attivo':'invitato')+'</small></div>'}).join('')+'</div>'+
+    (mine.admin?'<div class="head">Invita</div><div class="group"><div class="field"><span>Nome</span><input id="iN" value="Mattia"></div><div class="field"><span>Email</span><input id="iE" type="email" placeholder="la sua email" autocapitalize="off"></div><button class="act" id="bInv">Crea codice di invito</button></div><div id="iOut"></div>':'')+
+    '<div class="group"><div class="empty">'+h(me.email)+'</div><button class="act red" id="bOut">Esci</button></div>');
+  $('sR').onclick=close;
+  if($('bPush'))$('bPush').onclick=function(){Notification.requestPermission().then(function(p){
+    if(p!=='granted'){toast('Permesso negato: attivalo dalle impostazioni del telefono');return}
+    subscribePush().then(function(){toast('Notifiche attive');$('bPush').textContent='Notifiche attive'},function(){toast('Non riesco ad attivarle, riprova')})})};
+  if($('bInv'))$('bInv').onclick=function(){
+    var em=$('iE').value.trim(),nome=$('iN').value.trim();if(!em){toast('Scrivi la sua email');return}
+    sb.rpc('social_invita',{p_email:em,p_nome:nome}).then(function(r){
+      if(r.error){toast('Email non valida');return}
+      var msg='Entra nel Piano Social: '+location.origin+location.pathname+'\nTocca "Ho un codice di invito", email '+em+', codice '+r.data;
+      $('iOut').innerHTML='<div class="group"><div class="empty">Codice per '+h(nome)+': <b style="color:var(--ink);font-size:22px;letter-spacing:.1em">'+h(r.data)+'</b></div><button class="act" id="bShare">Invia il messaggio di invito</button></div>';
+      $('bShare').onclick=function(){if(navigator.share)navigator.share({text:msg}).catch(function(){});else navigator.clipboard.writeText(msg).then(function(){toast('Messaggio copiato')})};
+      sb.rpc('social_team').then(function(t){if(t.data)team=t.data});
+    })};
+  $('bOut').onclick=function(){
+    var done=function(){try{localStorage.removeItem('social-cache')}catch(e){}sb.auth.signOut().finally(function(){location.reload()})};
+    if(!canPush)return done();
+    navigator.serviceWorker.getRegistration().then(function(r){return r&&r.pushManager.getSubscription()}).then(function(s){if(s)return sb.from('social_push_subs').delete().eq('endpoint',s.endpoint)}).then(done,done)};
+}
+$('bSet').onclick=settings;
+$('bAdd').onclick=function(){edit({data:sel})};
+$('bPrev').onclick=function(){view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
+$('bNext').onclick=function(){view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
+$('bToday').onclick=function(){view=new Date();sel=iso(view);render()};
+
+/* ---------- accesso ---------- */
+var join=false;
+function msg(t,err){$('gMsg').textContent=t;$('gMsg').className='msg'+(err?' err':'')}
+$('gSw').onclick=function(){join=!join;$('gCwrap').classList.toggle('hide',!join);$('gGo').textContent=join?'Crea account':'Accedi';this.textContent=join?'Ho già un account':'Ho un codice di invito';$('gSub').textContent=join?'Scegli una password di almeno 8 caratteri.':'Accedi per vedere il calendario dei post.';msg('')};
+$('gForm').onsubmit=function(e){
+  e.preventDefault();var em=$('gE').value.trim(),pw=$('gP').value,go=$('gGo');
+  if(!em||!pw){msg('Scrivi email e password.',1);return}
+  go.disabled=true;msg('Un attimo…');
+  function login(){return sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){go.disabled=false;if(r.error){msg('Email o password sbagliate.',1);return}enter(r.data.session)})}
+  if(!join){login();return}
+  sb.functions.invoke('social-join',{body:{email:em,codice:$('gC').value.trim(),password:pw}}).then(function(r){
+    if(r.error||r.data.error){go.disabled=false;msg(r.data&&r.data.error||'Errore di rete, riprova.',1);return}
+    login()});
+};
+function enter(session){
+  me=session.user;
+  sb.rpc('social_team').then(function(r){
+    if(r.error){toast('Sei offline: vedi l\'ultima copia')}
+    else if(!r.data.length){sb.auth.signOut();$('app').classList.add('hide');$('gate').classList.remove('hide');msg('Questo account non ha accesso al Piano Social.',1);return}
+    else team=r.data;
+    $('gate').classList.add('hide');$('app').classList.remove('hide');
+    try{items=JSON.parse(localStorage.getItem('social-cache'))||[]}catch(e){}
+    render();load();
+    if(channel)sb.removeChannel(channel);
+    channel=sb.channel('social').on('postgres_changes',{event:'*',schema:'public',table:'social_contenuti'},load).subscribe();
+    if(canPush&&Notification.permission==='granted')subscribePush().catch(function(){});
+  });
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&me)load()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});
+sb.auth.getSession().then(function(r){if(r.data.session)enter(r.data.session);else $('gate').classList.remove('hide')});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+{"name":"Piano Social","short_name":"Social","description":"Calendario dei post del Media Lab","lang":"it","start_url":"./","scope":"./","display":"standalone","background_color":"#F2F2F7","theme_color":"#F2F2F7",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
